@@ -121,6 +121,7 @@ services:
       LOGSTASH_PORT: ${LOGSTASH_PORT}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: ${ELASTICSEARCH_PORT}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/microservices/protocol/openid-connect/certs
     ports:
       - "${GATEWAY_SERVICE_PORT}:8088"
     healthcheck:
@@ -148,6 +149,7 @@ services:
       LOGSTASH_PORT: ${LOGSTASH_PORT}
       ELASTICSEARCH_HOST: elasticsearch
       ELASTICSEARCH_PORT: ${ELASTICSEARCH_PORT}
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/microservices/protocol/openid-connect/certs
     ports:
       - "${STORAGE_SERVICE_PORT}:8087"
     healthcheck:
@@ -313,6 +315,19 @@ services:
     depends_on:
       elasticsearch:
         condition: service_healthy
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: keycloak
+    restart: always
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
 
 volumes:
   resource_db_data:
